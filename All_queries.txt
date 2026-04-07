@@ -1,0 +1,57 @@
+USE homework3;
+
+-- 1
+SELECT 
+    order_details.*,
+    (SELECT orders.customer_id 
+     FROM orders
+     WHERE orders.id = order_details.order_id) AS customer_id
+FROM order_details;
+
+-- 2
+SELECT *
+FROM order_details
+WHERE order_details.order_id IN (
+    SELECT orders.id
+    FROM orders
+    WHERE orders.shipper_id = 3
+);
+
+-- 3
+SELECT order_id,
+       AVG(quantity) AS avg_quantity
+FROM (SELECT * FROM order_details WHERE quantity > 10) AS temp_table
+GROUP BY order_id;
+
+-- 4
+WITH temp_table AS (
+   SELECT * FROM order_details
+   WHERE quantity > 10
+)
+SELECT order_id,
+       AVG(quantity) AS avg_quantity
+FROM temp_table
+GROUP BY order_id;
+
+-- 5
+DROP FUNCTION IF EXISTS DivideTwoNumbers;
+
+DELIMITER //
+CREATE FUNCTION DivideTwoNumbers(first_number FLOAT, second_number FLOAT)
+RETURNS FLOAT
+DETERMINISTIC 
+NO SQL
+BEGIN
+    DECLARE result FLOAT;
+    
+    IF second_number = 0 THEN
+        RETURN NULL;
+    ELSE
+        SET result = first_number / second_number;
+        RETURN result;
+    END IF;
+END //
+DELIMITER ;
+
+SELECT order_details.quantity, DivideTwoNumbers(order_details.quantity, 0.5) as divide_result
+FROM order_details;
